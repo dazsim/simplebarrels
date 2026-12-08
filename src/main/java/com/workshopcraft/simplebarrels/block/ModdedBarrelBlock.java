@@ -33,7 +33,9 @@ import net.minecraft.world.level.block.state.BlockState;
 // one block for every modded wood, the planks id lives in the block entity
 public class ModdedBarrelBlock extends BarrelBlock {
     //? if >=26.1 {
+    //? if <26.3 {
     public static final MapCodec<ModdedBarrelBlock> CODEC = simpleCodec(ModdedBarrelBlock::new);
+    //?}
     public static final Identifier DEFAULT_WOOD = Identifier.withDefaultNamespace("oak_planks");
     //?} else if >=1.21 && <26.1 {
     /*public static final MapCodec<ModdedBarrelBlock> CODEC = simpleCodec(ModdedBarrelBlock::new);
@@ -47,8 +49,10 @@ public class ModdedBarrelBlock extends BarrelBlock {
     }
 
     //? if >=26.1 {
+    //? if <26.3 {
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }
+    //?}
 
     // drawn by ModdedBarrelModel
     @Override

@@ -44,7 +44,9 @@ import net.minecraft.world.phys.Vec3;
 
 public class BarrelBlock extends BaseEntityBlock {
     //? if >=26.1 {
+    //? if <26.3 {
     public static final MapCodec<BarrelBlock> CODEC = simpleCodec(BarrelBlock::new);
+    //?}
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     //?} else if >=1.21 && <26.1 {
     /*public static final MapCodec<BarrelBlock> CODEC = simpleCodec(BarrelBlock::new);
@@ -60,9 +62,11 @@ public class BarrelBlock extends BaseEntityBlock {
 
     @Override
     //? if >=1.21 {
+    //? if <26.3 {
     protected MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }
 
     @Override
+    //?}
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(FACING); }
     //?} else if <1.21 {
     /*public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(FACING); }

@@ -37,17 +37,23 @@ public class FluidBarrelBlock extends BaseEntityBlock {
     public static Containers containers;
 
     public final FluidTier tier;
+    //? if <26.3 {
     private final MapCodec<FluidBarrelBlock> codec;
+    //?}
 
     public FluidBarrelBlock(FluidTier tier, Properties props) {
         super(props);
         this.tier = tier;
+        //? if <26.3 {
         this.codec = simpleCodec(p -> new FluidBarrelBlock(tier, p));
+        //?}
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
+    //? if <26.3 {
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() { return codec; }
+    //?}
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(FACING); }

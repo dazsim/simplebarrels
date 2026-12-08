@@ -159,6 +159,9 @@ public class BarrelRenderer implements BlockEntityRenderer<BarrelBlockEntity> {
         float half = font.width("65536") / 2F + 2;
         float x0 = -half, x1 = half, y0 = -1.5F, y1 = font.lineHeight - 0.5F;
         //? if >=26.1 {
+        //? if >=26.3 {
+        /*out.submitTextBackground(pose, x0, y0, x1, y1, PLATE_COLOUR, Font.DisplayMode.NORMAL, light);
+        *///?} else {
         out.submitCustomGeometry(pose, RenderTypes.textBackground(), (p, vc) -> {
             Matrix4f m = p.pose();
             vc.addVertex(m, x0, y0, 0).setColor(PLATE_COLOUR).setLight(light);
@@ -170,6 +173,7 @@ public class BarrelRenderer implements BlockEntityRenderer<BarrelBlockEntity> {
             vc.addVertex(m, x0, y1, 0).setColor(PLATE_COLOUR).setLight(light);
             vc.addVertex(m, x0, y0, 0).setColor(PLATE_COLOUR).setLight(light);
         });
+        //?}
         pose.popPose();
     }
 
