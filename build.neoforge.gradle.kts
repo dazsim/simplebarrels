@@ -89,6 +89,12 @@ tasks {
         inputs.properties(props)
         filesMatching(listOf("META-INF/neoforge.mods.toml", "pack.mcmeta")) { expand(props) }
         exclude("fabric.mod.json", "META-INF/mods.toml")
+        // 26.3 recipe unlock criteria take "recipes" instead of "recipe"; the 26.1 era advancements still use "recipe"
+        if (sc.current.parsed >= "26.3") {
+            filesMatching("data/$modId/advancement/**/*.json") {
+                filter { line -> line.replace("\"recipe\": \"simplebarrels", "\"recipes\": \"simplebarrels") }
+            }
+        }
     }
 
     named("createMinecraftArtifacts") {
