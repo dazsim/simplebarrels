@@ -82,7 +82,7 @@ tasks {
             "minecraft_version_range" to sc.properties.get<String>("mod.mc_compat"),
             "neoforge_version_range" to sc.properties.get<String>("deps.neo_compat"),
             "neoforge_loader_version_range" to sc.properties.get<String>("deps.neo_fml_compat"),
-            "logo_key" to if (sc.current.parsed >= "26.3") "iconFile" else "logoFile",
+            "logo_key" to if (sc.current.parsed >= "26.2") "iconFile" else "logoFile",
             "pack_min" to prop("mod.pack_min"),
             "pack_max" to prop("mod.pack_max"),
         )
