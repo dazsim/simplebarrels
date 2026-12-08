@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+# keep WOODS in sync with BarrelWood.java, run from repo root
+import os
+os.makedirs("tools/generated", exist_ok=True)
+import json, os
+WOODS = ["oak","spruce","birch","jungle","acacia","dark_oak","mangrove","cherry","bamboo","crimson","warped"]
+ROOT = "src/eras/1.21.1"
+A, D = f"{ROOT}/assets/simplebarrels", f"{ROOT}/data/simplebarrels"
+def w(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f: json.dump(obj, f, indent=2); f.write("\n")
+def adv(name, has, base=None, extra=None):
+    base = base or f"{D}"
+    def pred(i):
+        if v21: return {"items": i}
+        return {"tag": i[1:]} if i.startswith("#") else {"items": [i]}
+    crit = {"has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipe": f"simplebarrels:{name}"}}}
+    for i in has:
+        crit["has_" + i.split(":")[-1].replace("/", "_")] = {"trigger": "minecraft:inventory_changed", "conditions": {"items": [pred(i)]}}
+    a = dict(extra or {})
+    a.update({"parent": "minecraft:recipes/root", "criteria": crit, "requirements": [list(crit)], "rewards": {"recipes": [f"simplebarrels:{name}"]}})
+    w(f"{base}/{ADV}/recipes/misc/{name}.json", a)
+def title(s): return " ".join(p.capitalize() for p in s.split("_"))
+v21 = True
+ADV = "advancement" if v21 else "advancements"
+lang = {"itemGroup.simplebarrels": "Simple Barrels"}
+for wood in WOODS:
+    bid = f"{wood}_barrel"
+    planks = f"minecraft:block/{'bamboo_planks' if wood=='bamboo' else wood+'_planks'}"
+    rot = {"east": 0, "south": 90, "west": 180, "north": 270}
+    w(f"{A}/blockstates/{bid}.json", {"variants": {f"facing={f}": ({"model": f"simplebarrels:block/{bid}", "y": y} if y else {"model": f"simplebarrels:block/{bid}"}) for f, y in rot.items()}})
+    w(f"{A}/models/block/{bid}.json", {"parent": "simplebarrels:block/barrel_base", "textures": {"particle": planks, "texture": planks}})
+    w(f"{A}/models/item/{bid}.json", {"parent": f"simplebarrels:block/{bid}"})
+    w(f"{D}/loot_table/blocks/{bid}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "bonus_rolls": 0,
+        "entries": [{"type": "minecraft:item", "name": f"simplebarrels:{bid}",
+        "functions": [{"function": "minecraft:copy_components", "source": "block_entity", "include": ["simplebarrels:upgrades"]}]}], "conditions": [{"condition": "minecraft:survives_explosion"}]}],
+        "random_sequence": f"simplebarrels:blocks/{bid}"})
+    w(f"{D}/recipe/{bid}.json", {"type": "minecraft:crafting_shaped", "category": "misc", "group": f"simplebarrels:{bid}", "pattern": ["WIW", " C ", "WIW"],
+        "key": {"W": {"item": f"minecraft:{wood}_planks"}, "I": {"tag": "c:ingots/iron"}, "C": {"tag": "c:chests/wooden"}},
+        "result": {"id": f"simplebarrels:{bid}", "count": 1}})
+    adv(bid, ["minecraft:chest", f"minecraft:{wood}_planks"])
+    for frame, count in [(True, False), (False, True), (True, True)]:
+        suffix = ("_frame" if frame else "") + ("_counter" if count else "")
+        key = {"W": {"item": f"minecraft:{wood}_planks"}, "I": {"tag": "c:ingots/iron"}, "C": {"tag": "c:chests/wooden"}}
+        if frame: key["F"] = {"item": "minecraft:item_frame"}
+        if count: key["N"] = {"item": "simplebarrels:counter"}
+        flags = {k: True for k, v in [("show_count", count), ("show_item", frame)] if v}
+        w(f"{D}/recipe/{bid}{suffix}.json", {"type": "minecraft:crafting_shaped", "category": "misc", "group": f"simplebarrels:{bid}",
+            "pattern": ["WIW", ("F" if frame else " ") + "C" + ("N" if count else " "), "WIW"], "key": key,
+            "result": {"id": f"simplebarrels:{bid}", "count": 1, "components": {"simplebarrels:upgrades": flags}}})
+        adv(bid + suffix, ["minecraft:chest", f"minecraft:{wood}_planks"], None)
+    lang[f"block.simplebarrels.{bid}"] = f"{title(wood)} Barrel"
+def shaped(name, pattern, key, group=None, has=("#simplebarrels:barrels",)):
+    adv(name, list(has))
+    r = {"type": "minecraft:crafting_shaped", "category": "misc"}
+    if group: r["group"] = group
+    r.update({"pattern": pattern, "key": key, "result": {"id": f"simplebarrels:{name}", "count": 1}})
+    w(f"{D}/recipe/{name}.json", r)
+items = {"counter": "Barrel Counter", "item_frame_upgrade": "Item Frame Upgrade"}
+for i in range(1, 5): items[f"mark{i}_compressor"] = f"Mark {i} Compressor Upgrade"
+for name, label in items.items():
+    w(f"{A}/models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"simplebarrels:item/{name}"}})
+    lang[f"item.simplebarrels.{name}"] = label
+plus = [" A ", "ABA", " A "]
+shaped("counter", ["RSR", "SPS", "RSR"], {"R": {"item": "minecraft:redstone"}, "S": {"item": "minecraft:stick"}, "P": {"item": "minecraft:paper"}},
+       has=["minecraft:paper", "#simplebarrels:barrels"])
+shaped("item_frame_upgrade", plus, {"A": {"item": "minecraft:stick"}, "B": {"item": "minecraft:item_frame"}})
+shaped("mark1_compressor", plus, {"A": {"item": "minecraft:stick"}, "B": {"item": "minecraft:piston"}}, "simplebarrels:compressor")
+for i, mid in [(2, "c:ingots/iron"), (3, "c:ingots/gold"), (4, "c:gems/diamond")]:
+    shaped(f"mark{i}_compressor", plus, {"A": {"item": f"simplebarrels:mark{i-1}_compressor"}, "B": {"tag": mid}}, "simplebarrels:compressor")
+
+# modded woods, recipes only load when the mod is there. planks ids checked against the mod jars
+MODS = {"biomesoplenty": "Biomes O' Plenty", "regions_unexplored": "Regions Unexplored", "natures_spirit": "Nature's Spirit"}
+MODDED = {
+    "biomesoplenty": "dead empyreal fir hellbark jacaranda magic mahogany maple palm pine redwood umbran willow",
+    "regions_unexplored": "alpha baobab blackwood blue_bioshroom brimwood cobalt cypress dead eucalyptus green_bioshroom joshua kapok larch magnolia maple "
+        + ("wisteria" if v21 else "mauve") + " palm pine pink_bioshroom redwood socotra willow yellow_bioshroom",
+    "natures_spirit": "aspen cedar coconut cypress fir ghaf joshua larch mahogany maple olive palo_verde redwood saxaul sugi willow wisteria",
+}
+MODDED = {m: sorted(v.split()) for m, v in MODDED.items()}
+def when(mod):
+    if v21: return {"neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": mod}],
+                    "fabric:load_conditions": [{"condition": "fabric:all_mods_loaded", "values": [mod]}]}
+    return {"conditions": [{"type": "forge:mod_loaded", "modid": mod}],
+            "fabric:load_conditions": [{"condition": "fabric:all_mods_loaded", "values": [mod]}]}
+for mod, woods in MODDED.items():
+    lang[f"mod.simplebarrels.{mod}"] = MODS[mod]
+    for wood in woods:
+        planks, name = f"{mod}:{wood}_planks", f"{mod}/{wood}_barrel"
+        lang[f"wood.simplebarrels.{mod}.{wood}"] = title(wood)
+        for frame, count in [(False, False), (True, False), (False, True), (True, True)]:
+            suffix = ("_frame" if frame else "") + ("_counter" if count else "")
+            key = {"W": {"item": planks}, "I": {"tag": "c:ingots/iron"}, "C": {"tag": "c:chests/wooden"}}
+            if frame: key["F"] = {"item": "minecraft:item_frame"}
+            if count: key["N"] = {"item": "simplebarrels:counter"}
+            comps = {"simplebarrels:wood": planks}
+            flags = {k: True for k, v in [("show_count", count), ("show_item", frame)] if v}
+            if flags: comps["simplebarrels:upgrades"] = flags
+            r = dict(when(mod))
+            r.update({"type": "minecraft:crafting_shaped", "category": "misc", "group": f"simplebarrels:{name}",
+                "pattern": ["WIW", ("F" if frame else " ") + "C" + ("N" if count else " "), "WIW"], "key": key,
+                "result": {"id": "simplebarrels:modded_barrel", "count": 1, "components": comps}})
+            w(f"{D}/recipe/{name}{suffix}.json", r)
+            # chest only, the advancement must not name items that may not exist
+            adv(name + suffix, ["minecraft:chest"], extra=when(mod))
+lang["block.simplebarrels.modded_barrel"] = "Modded Barrel"
+lang["block.simplebarrels.modded_barrel.named"] = "%s Barrel"
+lang["tooltip.simplebarrels.missing_mod"] = "%s (not installed)"
+with open("tools/generated/ModdedWoods-1.21.1.java", "w") as f:
+    f.write("package com.workshopcraft.simplebarrels.registry;\n\n// generated by tools/gen_resources.py\npublic final class ModdedWoods {\n")
+    f.write("    public static final String[] PLANKS = {\n")
+    for mod, woods in MODDED.items():
+        for i in range(0, len(woods), 4):
+            f.write("            " + " ".join(f'"{mod}:{x}_planks",' for x in woods[i:i + 4]) + "\n")
+    f.write("    };\n\n    private ModdedWoods() {}\n}\n")
+ids = [f"simplebarrels:{x}_barrel" for x in WOODS] + ["simplebarrels:modded_barrel"]
+w(f"{D}/tags/block/barrels.json", {"values": ids})
+w(f"{ROOT}/data/minecraft/tags/block/mineable/axe.json", {"values": ids})
+w(f"{D}/tags/item/barrels.json", {"values": ids})
+w(f"{A}/lang/en_us.json", lang)
+
+w(f"{A}/blockstates/modded_barrel.json", {"variants": {"": {"model": "simplebarrels:block/modded_barrel"}}})
+w(f"{A}/models/block/modded_barrel.json", {"textures": {"particle": "minecraft:block/oak_planks"}})
+w(f"{A}/models/item/modded_barrel.json", {"parent": "builtin/entity", "gui_light": "side", "textures": {"particle": "minecraft:block/oak_planks"},
+    "display": json.load(open("tools/models/block_display.json"))})
+w(f"{D}/loot_table/blocks/modded_barrel.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "bonus_rolls": 0,
+    "entries": [{"type": "minecraft:item", "name": "simplebarrels:modded_barrel",
+    "functions": [{"function": "minecraft:copy_components", "source": "block_entity", "include": ["simplebarrels:upgrades", "simplebarrels:wood"]}]}],
+    "conditions": [{"condition": "minecraft:survives_explosion"}]}], "random_sequence": "simplebarrels:blocks/modded_barrel"})
+
+ids = [f"simplebarrels:{x}_barrel" for x in WOODS] + ["simplebarrels:modded_barrel"]
+w(f"{ROOT}/data/workshopcore/tags/block/dolly_carryable.json", {"values": ids})
+w(f"{ROOT}/data/workshopcore/tags/item/dolly_carryable.json", {"values": ids})
+
