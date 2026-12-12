@@ -8,8 +8,8 @@ mod.credits = "Thanks to Tage and Curseforge"
 mod.description = "Single-item storage barrels you fill and empty by clicking."
 
 deps.fabric_loader = "0.19.5"
-deps.core = "1.0.0-rc.1"
-deps.core_range = "[1.0.0-rc.1,2.0)"
+deps.core = "1.0.0-rc.4"
+deps.core_range = "[1.0.0-rc.4,2.0)"
 loomx.loom_version = "1.19.3"
 
 [fabric."1.20.1"]
@@ -72,3 +72,19 @@ deps.neo_compat = "[26.3.0.0-beta,)"
 deps.neo_fml_compat = "[4,)"
 mod.pack_min = "97"
 mod.pack_max = "121"
+
+[fabric."26.4"]
+loomx.loom_version = "1.19.7"
+mod.mc_compat = ">=26.4 <26.5"
+deps.fabric_api = "0.169.3+26.4"
+deps.fabric_loader = "0.20.1"
+mod.pack_min = "104"
+mod.pack_max = "129"
+
+[neoforge."26.4"]
+mod.mc_compat = "[26.4, 26.5)"
+deps.neo_loader = "26.4.0.2-beta"
+deps.neo_compat = "[26.4.0.0-beta,)"
+deps.neo_fml_compat = "[4,)"
+mod.pack_min = "104"
+mod.pack_max = "129"

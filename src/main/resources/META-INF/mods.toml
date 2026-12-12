@@ -24,7 +24,7 @@ side = "BOTH"
 [[dependencies.${mod_id}]]
 modId = "workshopcore"
 mandatory = true
-versionRange = "[1.0.0-rc.1,2.0)"
+versionRange = "[1.0.0-rc.4,2.0)"
 ordering = "AFTER"
 side = "BOTH"
 [modproperties.${mod_id}]

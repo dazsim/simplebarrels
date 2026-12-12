@@ -33,4 +33,13 @@ stonecutter parameters {
         // 26.3 marks unshaded quads with a shade direction override (UP) instead of a flag
         replace("q.materialInfo().shade() ? shade(q.direction()) : 1F", "shade(q.materialInfo().shadeDirectionOverride() != null ? q.materialInfo().shadeDirectionOverride() : q.direction())")
     }
+
+    // 26.4: block sounds are registry keys, update tags take HolderGetter.Provider, and one Fluid covers source and flowing
+    replacements.string(current.parsed >= "26.4") {
+        replace("import net.minecraft.world.level.block.SoundType;", "import net.minecraft.resources.ResourceKey; import net.minecraft.world.level.block.sounds.BlockSoundSet; import net.minecraft.world.level.block.sounds.BlockSoundSets;")
+        replace("SoundType.", "BlockSoundSets.")
+        replace("SoundType sound", "ResourceKey<BlockSoundSet> sound")
+        replace("getUpdateTag(HolderLookup.Provider registries)", "getUpdateTag(net.minecraft.core.HolderGetter.Provider registries)")
+        replace("flowing.getSource() : f", "flowing : f")
+    }
 }

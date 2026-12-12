@@ -2,7 +2,34 @@ package com.workshopcraft.simplebarrels.neoforge;
 //? if neoforge {
 /*
 *///?}
-//? if neoforge && >=26.1 {
+//? if neoforge && >=26.4 {
+/*import com.workshopcraft.simplebarrels.SimpleBarrels;
+import com.workshopcraft.simplebarrels.client.BarrelRenderer;
+import com.workshopcraft.simplebarrels.client.FluidBarrelRenderer;
+import com.workshopcraft.simplebarrels.client.ModdedBarrelItemRenderer;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.registries.RegisterEvent;
+
+// 26.4 renderers live in client registries, keyed by the block entity type id
+@Mod(value = SimpleBarrels.MOD_ID, dist = Dist.CLIENT)
+public class SimpleBarrelsNeoForgeClient {
+    private static <T extends BlockEntity, S extends BlockEntityRenderState> BlockEntityRendererProvider<?, ?> be(BlockEntityRendererProvider<T, S> p) {
+        return p;
+    }
+
+    public SimpleBarrelsNeoForgeClient(IEventBus modBus) {
+        modBus.addListener((RegisterEvent e) -> {
+            e.register(ClientRegistries.BLOCK_ENTITY_RENDERER, SimpleBarrels.id("barrel"), () -> be(BarrelRenderer::new));
+            e.register(ClientRegistries.BLOCK_ENTITY_RENDERER, SimpleBarrels.id("fluid_barrel"), () -> be(FluidBarrelRenderer::new));
+            e.register(ClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, SimpleBarrels.id("modded_barrel"), () -> ModdedBarrelItemRenderer.Unbaked.MAP_CODEC);
+        });
+*///?} else if neoforge && >=26.1 {
 /*import com.workshopcraft.simplebarrels.SimpleBarrels;
 import com.workshopcraft.simplebarrels.client.BarrelRenderer;
 import com.workshopcraft.simplebarrels.client.FluidBarrelRenderer;
